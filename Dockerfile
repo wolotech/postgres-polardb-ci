@@ -38,7 +38,7 @@ FROM postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca
 
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=paradedb/paradedb extractVersion=^v(?<version>.+)$
-ARG PG_SEARCH_VERSION=0.22.6
+ARG PG_SEARCH_VERSION=0.28.5
 
 LABEL org.opencontainers.image.source="https://github.com/wolotech/postgres-polardb-ci"
 LABEL org.opencontainers.image.description="Clean PostgreSQL 17 CI image aligned with PolarDB extensions (btree_gin, pg_trgm, pg_bigm, pg_jieba, vector, pg_search)"
