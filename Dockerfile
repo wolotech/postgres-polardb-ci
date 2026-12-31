@@ -3,8 +3,10 @@
 
 FROM postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57 AS builder
 
-ARG PG_BIGM_REF=v1.2-20261118
-ARG PG_JIEBA_REF=v2.0.1
+# renovate: datasource=github-tags depName=pgbigm/pg_bigm versioning=loose
+ARG PG_BIGM_VERSION=v1.2-20261118
+# renovate: datasource=github-tags depName=jaiminpan/pg_jieba
+ARG PG_JIEBA_VERSION=v2.0.1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
@@ -16,13 +18,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Build pg_bigm (2-gram GIN for CJK & substring search)
-RUN git clone --depth 1 --branch "${PG_BIGM_REF}" https://github.com/pgbigm/pg_bigm.git /tmp/pg_bigm \
+RUN git clone --depth 1 --branch "${PG_BIGM_VERSION}" https://github.com/pgbigm/pg_bigm.git /tmp/pg_bigm \
     && make -C /tmp/pg_bigm USE_PGXS=1 with_llvm=no -j"$(nproc)" \
     && make -C /tmp/pg_bigm USE_PGXS=1 with_llvm=no install DESTDIR=/staging \
     && rm -rf /tmp/pg_bigm
 
 # Build pg_jieba (Chinese full-text search configuration `jiebacfg`)
-RUN git clone --depth 1 --branch "${PG_JIEBA_REF}" --recurse-submodules --shallow-submodules \
+RUN git clone --depth 1 --branch "${PG_JIEBA_VERSION}" --recurse-submodules --shallow-submodules \
       https://github.com/jaiminpan/pg_jieba.git /tmp/pg_jieba \
     && cmake -S /tmp/pg_jieba -B /tmp/pg_jieba/build \
          -DCMAKE_BUILD_TYPE=Release \
@@ -35,6 +37,7 @@ RUN git clone --depth 1 --branch "${PG_JIEBA_REF}" --recurse-submodules --shallo
 FROM postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
 
 ARG TARGETARCH
+# renovate: datasource=github-releases depName=paradedb/paradedb extractVersion=^v(?<version>.+)$
 ARG PG_SEARCH_VERSION=0.22.6
 
 LABEL org.opencontainers.image.source="https://github.com/wolotech/postgres-polardb-ci"
